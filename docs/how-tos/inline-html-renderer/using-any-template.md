@@ -29,7 +29,7 @@ For a document type that already matches a generic template, and you don't need 
 
 ## 1. Write Your Template
 
-If you already have a zip from the [AI Template Generator](/docs/how-tos/ai-template-files), skip this section: use `{document-type}.template.html` and `{document-type}.template.css` as `html` and `css` in the next step.
+If you already have a zip from the [AI Template Generator](/docs/how-tos/ai-template-files), leave this page and follow that guide. It uses all four files (`template.html`, `template.css`, `credentialSubject.json`, and `context.json`). The invoice example below is for a template you write yourself; its generic-templates `INVOICE` fallback only displays that invoice shape, not an AI-generated document of another type. If you have no renderer for that type, fallback display is unavailable.
 
 A template is plain HTML plus CSS. Bind it to your document's `credentialSubject` with three attributes:
 

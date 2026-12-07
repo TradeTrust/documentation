@@ -68,6 +68,8 @@ Bindings are flat. `data-field="exporterName"` reads `subject.exporterName`, not
 
 ## 2. Embed with the TrustVC SDK
 
+Obtain `didKeyPairs` from the [DID:WEB guide](/docs/how-tos/issuer/did-web/) before you sign.
+
 ```ts
 import fs from "fs";
 import { DocumentBuilder, compressTemplate } from "@trustvc/trustvc";
@@ -81,6 +83,10 @@ const compressed = await compressTemplate({ templateName, html, css });
 
 const builder = new DocumentBuilder(context)
   .credentialSubject(subject)
+  // Pair a URL renderer for older viewers. generic-templates.tradetrust.io only
+  // displays catalog names (CHAFTA_COO, INVOICE, BILL_OF_LADING_CARRIER, …).
+  // An AI-generated layout is not in that catalog, so this entry is a placeholder:
+  // fallback viewers will not show this document unless you host a renderer for it.
   .renderMethod({
     id: "https://generic-templates.tradetrust.io",
     type: "EMBEDDED_RENDERER",
@@ -95,27 +101,34 @@ const signed = await builder.sign(didKeyPairs, "ecdsa-sd-2023", {
 
 What this is doing:
 
-- **`compressTemplate({ templateName, html, css })`** — gzip + base64url of the three strings. The credential stores that string, not the raw HTML.
-- **`.renderMethod({ ... EMBEDDED_RENDERER })`** — a URL fallback. Viewers that do not understand inline templates, or a failed inline render, use it. Pairing the two entries is required; see [Keep a Fallback](/docs/how-tos/inline-html-renderer/using-any-template#3-keep-a-fallback).
+- **`compressTemplate({ templateName, html, css })`** — gzip + base64url of the three strings. The credential stores that string, not the raw HTML. That `templateName` is a label on the inline entry; it does not have to match the generic-templates catalog.
+- **`.renderMethod({ ... EMBEDDED_RENDERER })`** — a URL entry so older viewers have something to open. Pairing the two entries is required; see [Keep a Fallback](/docs/how-tos/inline-html-renderer/using-any-template#3-keep-a-fallback). It only *displays* the document when `id` is a renderer that implements this layout, and `templateName` is a name that renderer knows. The generic-templates catalog is listed in [Using Generic Templates](/docs/how-tos/decentralized-renderer/using-generic-templates).
 - **`.inlineTemplate(compressed)`** — adds the `INLINE_HTML_TEMPLATE` entry after the URL entry. Pass only a `compressTemplate()` string.
 - **`mandatoryPointers: ["/renderMethod"]`** — for `ecdsa-sd-2023` and `bbs-2023`, this keeps both the inline template and the fallback URL in every derived copy.
-
-`templateName` is a label. It does not have to match a generic-templates catalog name unless you intend that URL renderer to show this document.
+- **`didKeyPairs`** — the key pair from DID:WEB setup. `DocumentBuilder.sign` sets `issuer` from that key.
 
 Host `context.json` if other systems need to resolve the terms. Passing the downloaded object into `DocumentBuilder` is enough to sign locally. See [Working with Contexts](/docs/how-tos/contexts).
 
-## 3. Sign with the TrustVC CLI
+## 3. Sign so `/renderMethod` stays in the proof
 
-Build the unsigned credential with the SDK first (`builder.toString()`), save it, then:
+Do not use `trustvc w3c-sign` for an inline template. The CLI cannot set `mandatoryPointers`, so a holder could derive a copy that drops `renderMethod`.
 
-```bash
-npm install -g @trustvc/trustvc-cli@beta
-trustvc w3c-sign
+Sign with either:
+
+```ts
+await builder.sign(didKeyPairs, "ecdsa-sd-2023", {
+  mandatoryPointers: ["/renderMethod"],
+});
 ```
 
-The CLI asks for the unsigned JSON, your did:web key pair, and the cryptosuite, and writes `signed_vc.json`. Details are in [Signing Documents (CLI)](/docs/introduction/key-components-of-tradetrust/w3c-vc/signing-documents/signing-document-cli).
+or `signW3C(unsigned, didKeyPairs, "ecdsa-sd-2023", { mandatoryPointers: ["/renderMethod"] })`.
 
-`trustvc w3c-sign` does not take `mandatoryPointers`. For an inline template, sign with `DocumentBuilder.sign(..., { mandatoryPointers: ["/renderMethod"] })` (or `signW3C` with the same option) so a holder cannot derive a copy that drops `renderMethod`.
+If you serialize the builder for another tool, set `issuer` first. `builder.toString()` does not add it — `DocumentBuilder.sign` does, from the key. Without `issuer`, `signW3C` receives an incomplete credential:
+
+```ts
+const unsigned = JSON.parse(builder.toString());
+unsigned.issuer = didKeyPairs.controller; // DID from the DID:WEB guide
+```
 
 ## 4. Change the template later
 
