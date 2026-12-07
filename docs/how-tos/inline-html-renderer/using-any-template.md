@@ -20,6 +20,7 @@ This applies to W3C Verifiable Credentials only. See [Overview — Not for OpenA
 
 A custom inline template is a good fit when:
 
+- You generated a template with the [AI Template Generator](/docs/how-tos/ai-template-files) and want to issue from that zip
 - Your document type isn't one of the generic templates, and you don't want to host and maintain a decentralized renderer for it
 - You want the template itself covered by the credential's proof, so it can never drift from what was signed
 - You want the document to render correctly with no network access at all
@@ -27,6 +28,8 @@ A custom inline template is a good fit when:
 For a document type that already matches a generic template, and you don't need the above guarantees, using the [hosted generic templates](/docs/how-tos/decentralized-renderer/using-generic-templates) is simpler. For heavy interactivity (multiple views, client-side logic), a [custom decentralized renderer](/docs/tutorial/decentralized-renderer) is still the right tool — the inline renderer only ever shows static, filled markup.
 
 ## 1. Write Your Template
+
+If you already have a zip from the [AI Template Generator](/docs/how-tos/ai-template-files), leave this page and follow that guide. It uses all four files (`template.html`, `template.css`, `credentialSubject.json`, and `context.json`). The invoice example below is for a template you write yourself; its generic-templates `INVOICE` fallback only displays that invoice shape, not an AI-generated document of another type. If you have no renderer for that type, fallback display is unavailable.
 
 A template is plain HTML plus CSS. Bind it to your document's `credentialSubject` with three attributes:
 
@@ -131,5 +134,6 @@ Render the unsigned document through a viewer that supports inline templates (se
 ## See Also
 
 - [Inline HTML Renderer — Overview](./overview) for the rendering pipeline and security model
+- [Using AI generated template](/docs/how-tos/ai-template-files) when the HTML, CSS, credential subject, and `@context` came from a downloaded zip
 - [Inline HTML Renderer Tutorial](/docs/tutorial/inline-html-renderer) for the full issue → verify → render → print walkthrough
 - [Using Generic Templates](/docs/how-tos/decentralized-renderer/using-generic-templates) if your document type fits the existing catalog instead
