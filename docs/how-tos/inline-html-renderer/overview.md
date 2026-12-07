@@ -76,4 +76,5 @@ Inline HTML templates are a W3C Verifiable Credential feature: the `INLINE_HTML_
 ## Next Steps
 
 - [Using Any Template](./using-any-template) — write and attach your own HTML/CSS template to a document
+- [Using AI generated template](/docs/how-tos/ai-template-files) — the same embedding steps when the HTML, CSS, credential subject, and `@context` came from a downloaded zip
 - [Inline HTML Renderer Tutorial](/docs/tutorial/inline-html-renderer) — a full step-by-step walkthrough: issue a credential with an inline template, then verify, render and print it
