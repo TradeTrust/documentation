@@ -2,6 +2,19 @@
 
 This website is built using [Docusaurus 2](https://v2.docusaurus.io/), a modern static website generator.
 
+## Environments and release flow
+
+| Branch    | Environment | URL                            |
+| --------- | ----------- | ------------------------------ |
+| `master`  | Production  | https://docs.tradetrust.io     |
+| `develop` | Development | https://docs.dev.tradetrust.io |
+
+1. Branch from `develop` and open a pull request into `develop`. Its deploy preview uses the development settings.
+2. Merging deploys the development environment.
+3. To release, open a pull request from `develop` into `master`. Merging deploys production.
+
+`netlify.toml` selects the environment by setting `APP_ENV`. Without it, every build is a production build. A development build links to the dev gallery, sends no analytics and asks search engines not to index it. The documentation content is the same in both.
+
 ## Installation
 
 ```
@@ -26,4 +39,4 @@ This command generates static content into the `build` directory and can be serv
 
 ## Env
 
-For env variables, check with any of the devs.
+`ALGOLIA_SEARCH_API_KEY` is required to build; any value works, but search only works with the real one. For its value, check with any of the devs.

@@ -1,12 +1,16 @@
 require("dotenv").config();
 
+// netlify.toml sets APP_ENV for develop and deploy previews. Anything else is a production build.
+const IS_DEVELOPMENT = process.env.APP_ENV === "development";
+
 const GA_MEASUREMENT_ID = "G-Z4JTBB0GN7";
 
 const siteConfig = {
   title: "TradeTrust Documentation",
   tagline:
     "Integrate TradeTrust framework in your apps to future-ready your digital infrastructure for electronic trade documents.",
-  url: "https://www.tradetrust.io",
+  url: IS_DEVELOPMENT ? "https://docs.dev.tradetrust.io" : "https://www.tradetrust.io",
+  noIndex: IS_DEVELOPMENT, // keep the dev copy of the docs out of search engines
   baseUrl: "/",
   projectName: "website",
   organizationName: "IMDA",
@@ -46,9 +50,8 @@ const siteConfig = {
         theme: {
           customCss: [require.resolve("./src/css/custom.css"), require.resolve("./src/css/tailwind.css")],
         },
-        gtag: {
-          trackingID: GA_MEASUREMENT_ID,
-        },
+        // The measurement ID is production's, so dev visits must not be sent to it.
+        gtag: IS_DEVELOPMENT ? undefined : { trackingID: GA_MEASUREMENT_ID },
       },
     ],
   ],
@@ -69,7 +72,7 @@ const siteConfig = {
           className: "navbar-item-references",
         },
         {
-          to: "https://gallery.tradetrust.io/",
+          to: IS_DEVELOPMENT ? "https://gallery.dev.tradetrust.io/" : "https://gallery.tradetrust.io/",
           label: "Gallery",
           className: "navbar-item-gallery",
         },
