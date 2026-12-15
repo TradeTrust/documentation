@@ -1,11 +1,9 @@
 # Only master's own deploy is production. The branch context also applies when develop is a site's production branch.
 [context.develop.environment]
   APP_ENV = "development"
-  ALGOLIA_APP_ID = "SV1ZSK0X0S"
 
 [context.deploy-preview.environment]
   APP_ENV = "development"
-  ALGOLIA_APP_ID = "SV1ZSK0X0S"
 
 # feel free to remove this redirect some time later
 [[redirects]]

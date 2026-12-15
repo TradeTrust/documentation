@@ -39,14 +39,13 @@ This command generates static content into the `build` directory and can be serv
 
 ## Env
 
-Each environment searches its own Algolia app:
+Every build needs these two variables for search. Their names are the same in every environment, and each Netlify site sets its own Algolia app's values. The index is called `tradetrust` in both apps.
 
-| Variable                 | Production                           | Development                                   |
-| ------------------------ | ------------------------------------ | --------------------------------------------- |
-| `ALGOLIA_APP_ID`         | Not needed, defaults to `6DNGPTCB04` | `SV1ZSK0X0S`, set in `netlify.toml`           |
-| `ALGOLIA_SEARCH_API_KEY` | Set in Netlify                       | Set in Netlify, the dev app's search-only key |
-| `ALGOLIA_INDEX_NAME`     | Not needed, defaults to `tradetrust` | Set in Netlify                                |
+| Variable                 | Value                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `ALGOLIA_APP_ID`         | The Algolia app's ID                                                            |
+| `ALGOLIA_SEARCH_API_KEY` | The app's search-only key. It ends up in the public page, so never an admin key |
 
-A production build fails without `ALGOLIA_SEARCH_API_KEY`. Any value lets it build, but search only works with the real one. A development build never uses the production app: if one of the three is missing, it is built without search.
+A build fails and names the variable if one is missing. On the production site, set the production values for the Production context only and the development values for Deploy Previews, so that previews don't search the production app.
 
 To build locally, copy `.env.example` to `.env`. For the real keys, check with any of the devs.

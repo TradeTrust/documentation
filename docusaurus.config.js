@@ -5,17 +5,10 @@ const IS_DEVELOPMENT = process.env.APP_ENV === "development";
 
 const GA_MEASUREMENT_ID = "G-Z4JTBB0GN7";
 
-// Each environment searches its own Algolia app. Only a production build falls back to the production app and index:
-// a development build that is missing a value is built without search instead.
-const algolia = {
-  appId: process.env.ALGOLIA_APP_ID || (IS_DEVELOPMENT ? undefined : "6DNGPTCB04"),
-  apiKey: process.env.ALGOLIA_SEARCH_API_KEY,
-  indexName: process.env.ALGOLIA_INDEX_NAME || (IS_DEVELOPMENT ? undefined : "tradetrust"),
-  algoliaOptions: {},
-};
-const HAS_SEARCH = !IS_DEVELOPMENT || Boolean(algolia.appId && algolia.apiKey && algolia.indexName);
-if (!HAS_SEARCH) {
-  console.warn("Search is off: set ALGOLIA_APP_ID, ALGOLIA_SEARCH_API_KEY and ALGOLIA_INDEX_NAME to turn it on.");
+// Each Netlify site sets these to its own Algolia app. Search is always on, so a build without them fails.
+const missing = ["ALGOLIA_APP_ID", "ALGOLIA_SEARCH_API_KEY"].filter((name) => !process.env[name]);
+if (missing.length > 0) {
+  throw new Error(`Missing environment variables for Algolia search: ${missing.join(", ")}`);
 }
 
 const siteConfig = {
@@ -126,7 +119,12 @@ const siteConfig = {
       ],
       copyright: `Copyright © ${new Date().getFullYear()} TradeTrust`,
     },
-    algolia: HAS_SEARCH ? algolia : undefined,
+    algolia: {
+      appId: process.env.ALGOLIA_APP_ID,
+      apiKey: process.env.ALGOLIA_SEARCH_API_KEY,
+      indexName: "tradetrust",
+      algoliaOptions: {},
+    },
     prism: {
       theme: require("prism-react-renderer").themes.nightOwl,
     },
