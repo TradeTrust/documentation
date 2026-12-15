@@ -22,7 +22,15 @@ jobs:
           node-version-file: .nvmrc
       - name: Install Packages
         run: npm ci
-      - name: Build
+      # The Algolia values are placeholders: the builds only need a value, and their output is never deployed.
+      - name: Build production
         run: npm run build
         env:
-          ALGOLIA_SEARCH_API_KEY: build-check # the build only needs a value; this output is never deployed
+          ALGOLIA_SEARCH_API_KEY: build-check
+      - name: Build development
+        run: npm run build
+        env:
+          APP_ENV: development
+          ALGOLIA_APP_ID: build-check
+          ALGOLIA_SEARCH_API_KEY: build-check
+          ALGOLIA_INDEX_NAME: build-check

@@ -39,4 +39,14 @@ This command generates static content into the `build` directory and can be serv
 
 ## Env
 
-`ALGOLIA_SEARCH_API_KEY` is required to build; any value works, but search only works with the real one. For its value, check with any of the devs.
+Each environment searches its own Algolia app:
+
+| Variable                 | Production                           | Development                                   |
+| ------------------------ | ------------------------------------ | --------------------------------------------- |
+| `ALGOLIA_APP_ID`         | Not needed, defaults to `6DNGPTCB04` | `SV1ZSK0X0S`, set in `netlify.toml`           |
+| `ALGOLIA_SEARCH_API_KEY` | Set in Netlify                       | Set in Netlify, the dev app's search-only key |
+| `ALGOLIA_INDEX_NAME`     | Not needed, defaults to `tradetrust` | Set in Netlify                                |
+
+A production build fails without `ALGOLIA_SEARCH_API_KEY`. Any value lets it build, but search only works with the real one. A development build never uses the production app: if one of the three is missing, it is built without search.
+
+To build locally, copy `.env.example` to `.env`. For the real keys, check with any of the devs.
