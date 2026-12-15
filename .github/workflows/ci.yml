@@ -15,10 +15,6 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Placeholders: the builds only need a value, and their output is never deployed.
-    env:
-      ALGOLIA_APP_ID: build-check
-      ALGOLIA_SEARCH_API_KEY: build-check
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,9 +22,15 @@ jobs:
           node-version-file: .nvmrc
       - name: Install Packages
         run: npm ci
+      # The Algolia values are placeholders: the builds only need a value, and their output is never deployed.
       - name: Build production
         run: npm run build
+        env:
+          ALGOLIA_APP_ID_PROD: build-check
+          ALGOLIA_SEARCH_API_KEY_PROD: build-check
       - name: Build development
         run: npm run build
         env:
           APP_ENV: development
+          ALGOLIA_APP_ID_DEV: build-check
+          ALGOLIA_SEARCH_API_KEY_DEV: build-check

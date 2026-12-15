@@ -5,11 +5,15 @@ const IS_DEVELOPMENT = process.env.APP_ENV === "development";
 
 const GA_MEASUREMENT_ID = "G-Z4JTBB0GN7";
 
-// Each Netlify site sets these to its own Algolia app. Search is always on, so a build without them fails.
-const missing = ["ALGOLIA_APP_ID", "ALGOLIA_SEARCH_API_KEY"].filter((name) => !process.env[name]);
-if (missing.length > 0) {
-  throw new Error(`Missing environment variables for Algolia search: ${missing.join(", ")}`);
-}
+const requireEnv = (name) => {
+  if (!process.env[name]) throw new Error(`Missing environment variable for Algolia search: ${name}`);
+  return process.env[name];
+};
+
+// Dev and production search separate Algolia apps. A build never falls back to the other environment's app.
+const ALGOLIA_CREDENTIALS = IS_DEVELOPMENT
+  ? { appId: requireEnv("ALGOLIA_APP_ID_DEV"), apiKey: requireEnv("ALGOLIA_SEARCH_API_KEY_DEV") }
+  : { appId: requireEnv("ALGOLIA_APP_ID_PROD"), apiKey: requireEnv("ALGOLIA_SEARCH_API_KEY_PROD") };
 
 const siteConfig = {
   title: "TradeTrust Documentation",
@@ -120,8 +124,7 @@ const siteConfig = {
       copyright: `Copyright © ${new Date().getFullYear()} TradeTrust`,
     },
     algolia: {
-      appId: process.env.ALGOLIA_APP_ID,
-      apiKey: process.env.ALGOLIA_SEARCH_API_KEY,
+      ...ALGOLIA_CREDENTIALS,
       indexName: "tradetrust",
       algoliaOptions: {},
     },
