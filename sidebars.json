@@ -114,7 +114,8 @@
         "type": "category",
         "items": [
           "how-tos/inline-html-renderer/overview",
-          "how-tos/inline-html-renderer/using-any-template"
+          "how-tos/inline-html-renderer/using-any-template",
+          "how-tos/ai-template-files"
         ]
       },
       {
