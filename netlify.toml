@@ -1,3 +1,10 @@
+# Only master's own deploy is production. The branch context also applies when develop is a site's production branch.
+[context.develop.environment]
+  APP_ENV = "development"
+
+[context.deploy-preview.environment]
+  APP_ENV = "development"
+
 # feel free to remove this redirect some time later
 [[redirects]]
   from = "/docs/appendix/infrastructure-template"

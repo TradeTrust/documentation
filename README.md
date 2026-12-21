@@ -2,6 +2,19 @@
 
 This website is built using [Docusaurus 2](https://v2.docusaurus.io/), a modern static website generator.
 
+## Environments and release flow
+
+| Branch    | Environment | URL                            |
+| --------- | ----------- | ------------------------------ |
+| `master`  | Production  | https://docs.tradetrust.io     |
+| `develop` | Development | https://docs.dev.tradetrust.io |
+
+1. Branch from `develop` and open a pull request into `develop`. Its deploy preview uses the development settings.
+2. Merging deploys the development environment.
+3. To release, open a pull request from `develop` into `master`. Merging deploys production.
+
+`netlify.toml` selects the environment by setting `APP_ENV`. Without it, every build is a production build. A development build links to the dev gallery, sends no analytics and asks search engines not to index it. The documentation content is the same in both.
+
 ## Installation
 
 ```
@@ -26,4 +39,15 @@ This command generates static content into the `build` directory and can be serv
 
 ## Env
 
-For env variables, check with any of the devs.
+Development and production search separate Algolia apps. Both have an index called `tradetrust`.
+
+| Build                                                     | Variables it uses                                       |
+| --------------------------------------------------------- | ------------------------------------------------------- |
+| Development (the `develop` branch and deploy previews)    | `ALGOLIA_APP_ID_DEV` and `ALGOLIA_SEARCH_API_KEY_DEV`   |
+| Production (the `master` branch, and the default locally) | `ALGOLIA_APP_ID_PROD` and `ALGOLIA_SEARCH_API_KEY_PROD` |
+
+A build needs only its own pair. It fails and names the variable if one is missing, and never uses the other pair instead. A Netlify site that builds both production and deploy previews needs all four.
+
+Use search-only keys, never an admin key: the key ends up in the public page.
+
+To build locally, copy `.env.example` to `.env`. For the real keys, check with any of the devs.
