@@ -10,6 +10,8 @@ The inline HTML renderer currently ships only on the `@trustvc/trustvc@beta` tag
 
 This guide walks you through issuing a W3C Verifiable Credential that carries its own HTML and CSS template, and building a viewer that verifies, renders and prints it — entirely offline, with no remote renderer. Along the way you'll see exactly which `@trustvc/trustvc` SDK functions are used at each step: issuance (`compressTemplate`, `DocumentBuilder.inlineTemplate()`), and rendering (`verifyDocument`, `getRenderMethods`, `decompressInlineTemplate`, `renderInlineTemplate`, `printInlineTemplate`).
 
+If the HTML and CSS came from the TradeTrust website's AI Template Generator, start with [Using AI generated template](/docs/how-tos/ai-template-files) for the zip layout and the same `compressTemplate` / `inlineTemplate` call, then return here for verify, render, and print.
+
 ## What You'll Learn
 
 - Write an HTML + CSS template that binds to a credential's `credentialSubject` with `data-field`, `data-field-src` and `data-repeat` attributes
